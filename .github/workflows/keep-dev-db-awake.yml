@@ -1,0 +1,38 @@
+name: Keep dev database awake
+
+# Supabase pausa los proyectos del plan Free después de ~7 días sin actividad.
+# rendi-dev quedó pausado entre julio y diciembre de 2026 y el E2E falló con
+# ENOTFOUND en el primer PR que llegó. Una consulta por semana a la base lo
+# mantiene activo. Es un HEAD con conteo: no trae filas, así que no deja datos
+# en el log del job.
+on:
+  schedule:
+    - cron: "17 12 * * 1" # lunes 09:17 en Argentina
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/keep-dev-db-awake.yml
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Query rendi-dev
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count exams
+        env:
+          SUPABASE_URL: ${{ secrets.DEV_SUPABASE_URL }}
+          SERVICE_ROLE: ${{ secrets.DEV_SUPABASE_SERVICE_ROLE }}
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" -I \
+            -H "apikey: $SERVICE_ROLE" \
+            -H "Authorization: Bearer $SERVICE_ROLE" \
+            -H "Prefer: count=exact" \
+            "$SUPABASE_URL/rest/v1/exams?select=id")
+          echo "HTTP $status"
+          if [ "$status" != "200" ] && [ "$status" != "206" ]; then
+            echo "::error::rendi-dev did not answer (HTTP $status). If it is paused, resume it from the Supabase dashboard."
+            exit 1
+          fi
