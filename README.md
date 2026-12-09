@@ -1,4 +1,8 @@
-# Rendi — simulacros y evaluación (Next.js + Supabase + Clerk)
+# Parcialito: simulacros y evaluación (Next.js + Supabase + Clerk)
+
+> **Parcialito** ([getparcialito.com](https://getparcialito.com)) es el producto. Este repositorio
+> se llama `rendi` porque ese fue su nombre de trabajo: Rendi y Parcialito son el mismo producto,
+> no dos distintos.
 
 Plataforma para que docentes tomen simulacros y exámenes, con **corrección del lado
 del servidor** (la clave de respuestas nunca llega al navegador), **feedback inmediato**
